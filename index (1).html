@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPM İlan Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Düzen: üstte yapışkan çubuk, altında ilan ızgarası; ilan ver ve profil tek sütun form. */
+:root {
+  --bg: #0f1114;
+  --panel: #171a1f;
+  --panel-2: #1f232a;
+  --line: #2a2f38;
+  --fg: #eef0f3;
+  --muted: #98a0ac;
+  --accent: #ffc21a;
+  --accent-ink: #1a1400;
+  --danger: #ff5d5d;
+  --ok: #46d08a;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.55 var(--body);
+  min-height: 100vh;
+}
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.bar-in {
+  max-width: 1120px; margin: 0 auto;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.brand {
+  font: 700 26px/1 var(--display); letter-spacing: .04em; text-transform: uppercase;
+  text-decoration: none; display: flex; align-items: center; gap: 8px; margin-right: auto;
+}
+.brand i {
+  display: inline-block; width: 22px; height: 22px; border: 3px solid var(--accent); border-radius: 4px;
+  position: relative;
+}
+.brand i::after { content: "P"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 var(--display); color: var(--accent); }
+.brand b { color: var(--accent); font-weight: 700; }
+nav { display: flex; gap: 4px; }
+nav a {
+  text-decoration: none; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-weight: 500;
+}
+nav a[aria-current="page"] { color: var(--fg); background: var(--panel-2); }
+nav a:hover { color: var(--fg); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none;
+}
+.btn:hover { border-color: #3a4150; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.danger { color: var(--danger); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--panel-2); border: 1px solid var(--line); }
+.who { display: flex; align-items: center; gap: 8px; }
+.who span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+main {
+  max-width: 1120px; margin: 0 auto;
+  padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1 { font: 700 40px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 6px; text-wrap: balance; }
+h2 { font: 700 26px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 12px; }
+.lead { color: var(--muted); margin: 0 0 22px; max-width: 60ch; }
+
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  cursor: pointer; display: flex; flex-direction: column; min-width: 0; text-align: left; padding: 0;
+}
+.card:hover { border-color: #3d4452; }
+.card .ph { aspect-ratio: 16/10; background: var(--panel-2); position: relative; }
+.card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tag {
+  position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,.72); color: var(--accent);
+  padding: 2px 8px; border-radius: 6px; font: 600 12px/1.6 var(--body); font-variant-numeric: tabular-nums;
+}
+.tag.v { left: auto; right: 8px; color: var(--fg); }
+.card .tx { padding: 12px 14px 14px; display: grid; gap: 6px; min-width: 0; }
+.card h3 { margin: 0; font: 700 21px/1.15 var(--display); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card p { margin: 0; color: var(--muted); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.by { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; min-width: 0; }
+.by .avatar { width: 22px; height: 22px; }
+.by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 36px 20px; text-align: center; color: var(--muted); }
+.empty b { display: block; color: var(--fg); font: 700 22px/1.2 var(--display); text-transform: uppercase; margin-bottom: 6px; }
+
+.form { display: grid; gap: 18px; max-width: 680px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > label, .field > .lb { font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+.field small { color: var(--muted); font-weight: 400; }
+input[type=text], textarea {
+  width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+}
+textarea { min-height: 130px; resize: vertical; }
+input[type=text]:focus, textarea:focus { border-color: var(--accent); outline: none; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.sizeout { font: 700 30px/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.drop {
+  border: 1px dashed #3a4150; border-radius: 10px; padding: 14px; background: var(--panel);
+  display: grid; gap: 10px;
+}
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.thumb { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--panel-2); }
+.thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb button {
+  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+  background: rgba(0,0,0,.75); color: #fff; cursor: pointer; line-height: 1;
+}
+.meter { height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .2s; }
+.meter i.over { background: var(--danger); }
+.hint { color: var(--muted); font-size: 13px; }
+.err { color: var(--danger); font-size: 14px; min-height: 1.4em; }
+.ok { color: var(--ok); }
+
+.prof { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.prof .avatar { width: 84px; height: 84px; }
+
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(5,6,8,.82); display: grid; place-items: center; padding: 12px; overflow: auto; }
+.sheet {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: min(860px, 100%);
+  max-height: calc(100vh - 24px); overflow: auto; position: relative;
+}
+.sheet .x { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.stage { background: #000; aspect-ratio: 16/10; display: grid; place-items: center; }
+.stage img, .stage video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; display: block; }
+.strip { display: flex; gap: 8px; padding: 10px 14px 0; overflow-x: auto; }
+.strip button { border: 2px solid transparent; padding: 0; border-radius: 8px; overflow: hidden; width: 72px; height: 54px; flex: none; background: var(--panel-2); cursor: pointer; position: relative; }
+.strip button[aria-current="true"] { border-color: var(--accent); }
+.strip img, .strip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.det { padding: 16px 18px 20px; display: grid; gap: 12px; }
+.det h2 { font-size: 32px; margin: 0; }
+.det .desc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.chip b { color: var(--accent); }
+
+.gate { max-width: 520px; margin: 40px auto; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.gbtn { background: #fff; color: #1f1f1f; border-color: #fff; }
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line);
+  padding: 10px 16px; border-radius: 10px; z-index: 60; max-width: calc(100% - 32px);
+}
+.warn { background: #2a2108; border: 1px solid #5c4a10; color: #ffe08a; padding: 12px 14px; border-radius: 10px; }
+.role { display: inline-block; font: 600 11px/1.6 var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 0 7px; border-radius: 5px; margin-left: 6px; vertical-align: middle; }
+.role.admin { background: var(--accent); color: var(--accent-ink); }
+.role.moderator { background: #2a3b57; color: #9cc4ff; }
+.role.bot { background: #2b2f38; color: var(--muted); }
+.st { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 6px; font: 600 12px/1.6 var(--body); }
+.st.pending { background: #5c4a10; color: #ffe08a; }
+.st.rejected { background: #5b1f1f; color: #ffb3b3; }
+.botnote { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.qrow { display: grid; grid-template-columns: 120px 1fr; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.qrow img { width: 120px; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; display: block; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.urow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.urow .nm { flex: 1; min-width: 160px; display: flex; align-items: center; gap: 10px; }
+select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+@media (max-width: 520px) { h1 { font-size: 34px; } .who span { display: none; } .qrow { grid-template-columns: 1fr; } .qrow img { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#ilanlar"><i></i>CPM <b>İlan Pro</b></a>
+    <nav id="nav" aria-label="Ana menü">
+      <a href="#ilanlar" data-r="ilanlar">İlanlar</a>
+      <a href="#ilan-ver" data-r="ilan-ver">İlan ver</a>
+      <a href="#profil" data-r="profil">Profil</a>
+      <a href="#yonetim" data-r="yonetim" id="nav-admin" hidden>Yönetim</a>
+    </nav>
+    <div id="auth"></div>
+  </div>
+</header>
+<main id="app"></main>
+<div id="modal-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = "https://xrxalccmvxvjfiinicwp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3YGii1HxAh5UJVARxVrfeA_y-aX-r49";
+
+const LIMIT_MB = 50;           // bir ilanın toplam medya sınırı
+const MIN_PHOTOS = 3;
+const MAX_PHOTOS = 8;
+const MAX_VIDEO_SEC = 10;
+const BUCKET = "media";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+let user = null, profile = null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mb = (bytes) => (bytes / 1048576).toFixed(1);
+const fmtDate = (d) => new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+const pub = (path) => sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+const fallbackAvatar = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#2a2f38"/><circle cx="20" cy="15" r="7" fill="#98a0ac"/><path d="M6 36c2-9 8-12 14-12s12 3 14 12z" fill="#98a0ac"/></svg>');
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; t.setAttribute("role", "status");
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ---------- Oturum ---------- */
+async function login() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: location.origin + location.pathname }
+  });
+  if (error) toast("Giriş başlatılamadı: " + error.message);
+}
+async function logout() { await sb.auth.signOut(); toast("Çıkış yapıldı"); }
+
+async function loadProfile() {
+  if (!user) { profile = null; return; }
+  let { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (!data) {
+    const m = user.user_metadata || {};
+    const row = { id: user.id, display_name: (m.full_name || m.name || "Oyuncu").slice(0, 40), avatar_url: m.avatar_url || null };
+    const res = await sb.from("profiles").upsert(row).select().single();
+    data = res.data;
+  }
+  profile = data;
+}
+
+const isAdmin = () => !!user && profile?.role === "admin" && !profile?.is_banned;
+const isStaff = () => !!user && ["moderator", "admin"].includes(profile?.role) && !profile?.is_banned;
+const roleBadge = (r) => (r === "admin" ? '<span class="role admin">Admin</span>' : r === "moderator" ? '<span class="role moderator">Mod</span>' : "");
+
+function renderAuth() {
+  $("#nav-admin").hidden = !isStaff();
+  const box = $("#auth");
+  if (!user) {
+    box.innerHTML = `<button class="btn primary" id="login-btn">Google ile giriş</button>`;
+    $("#login-btn").onclick = login;
+  } else {
+    box.innerHTML = `<div class="who"><img class="avatar" alt="" src="${esc(profile?.avatar_url || fallbackAvatar)}" referrerpolicy="no-referrer"><span>${esc(profile?.display_name || "")}</span><button class="btn" id="logout-btn">Çıkış</button></div>`;
+    $("#logout-btn").onclick = logout;
+  }
+}
+
+/* ---------- Yönlendirme ---------- */
+function route() { return (location.hash.replace("#", "") || "ilanlar").split("/")[0]; }
+async function render() {
+  const r = route();
+  document.querySelectorAll("#nav a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.r === r));
+  document.querySelectorAll("#nav a").forEach((a) => { if (a.dataset.r === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  renderAuth();
+  closeModal();
+  if (r === "ilan-ver") return viewNew();
+  if (r === "profil") return viewProfile();
+  if (r === "yonetim") return viewAdmin();
+  return viewFeed();
+}
+window.addEventListener("hashchange", render);
+
+function gate(text) {
+  app.innerHTML = `<div class="gate"><h1>Giriş gerekli</h1><p class="lead">${esc(text)}</p><button class="btn gbtn" id="g-login">Google ile giriş yap</button></div>`;
+  $("#g-login").onclick = login;
+}
+
+/* ---------- İlan listesi ---------- */
+async function viewFeed() {
+  app.innerHTML = `<h1>İlanlar</h1><p class="lead">CPM topluluğunun yeni ilanları. Bir ilana tıklayıp fotoğraflara, videoya ve açıklamaya bakabilirsin.</p><div id="feed" class="hint">Yükleniyor…</div>`;
+  const { data, error } = await sb.from("listings")
+    .select("*, profiles(display_name, avatar_url, role)")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false }).limit(60);
+  const feed = $("#feed");
+  if (error) { feed.className = "warn"; feed.innerHTML = "İlanlar okunamadı: " + esc(error.message) + "<br>setup.sql dosyasını Supabase’de çalıştırdığından emin ol."; return; }
+  if (!data.length) {
+    feed.className = "empty";
+    feed.innerHTML = `<b>Henüz ilan yok</b>İlk ilanı sen ver.`;
+    return;
+  }
+  feed.className = "grid";
+  feed.innerHTML = data.map((l, i) => `
+    <button class="card" data-i="${i}">
+      <div class="ph"><img loading="lazy" alt="" src="${esc(l.photos[0])}">
+        <span class="tag">${Number(l.file_size_mb).toFixed(1)} MB</span>
+        ${l.video_url ? '<span class="tag v">Video</span>' : ""}
+      </div>
+      <div class="tx">
+        <h3>${esc(l.title)}</h3>
+        <p>${esc(l.description)}</p>
+        <div class="by"><img class="avatar" alt="" src="${esc(l.profiles?.avatar_url || fallbackAvatar)}" referrerpolicy="no-referrer"><span>${esc(l.profiles?.display_name || "Oyuncu")}${roleBadge(l.profiles?.role)} · ${fmtDate(l.created_at)}</span></div>
+      </div>
+    </button>`).join("");
+  feed.querySelectorAll(".card").forEach((c) => (c.onclick = () => openDetail(data[+c.dataset.i])));
+}
+
+/* ---------- İlan detayı ---------- */
+function closeModal() { $("#modal-root").innerHTML = ""; document.onkeydown = null; }
+function openDetail(l) {
+  const media = l.photos.map((u) => ({ t: "img", u }));
+  if (l.video_url) media.push({ t: "vid", u: l.video_url });
+  let cur = 0;
+  const mine = user && user.id === l.user_id;
+  const canDel = mine || isStaff();
+  const root = $("#modal-root");
+  root.innerHTML = `
+    <div class="modal" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(l.title)}">
+      <button class="btn x" id="close" aria-label="Kapat">✕</button>
+      <div class="stage" id="stage"></div>
+      <div class="strip" id="strip"></div>
+      <div class="det">
+        <h2>${esc(l.title)}</h2>
+        <div class="row"><span class="chip">Dosya boyutu <b>${Number(l.file_size_mb).toFixed(1)} MB</b></span><span class="chip">${l.photos.length} fotoğraf${l.video_url ? " · 1 video" : ""}</span><span class="chip">${fmtDate(l.created_at)}</span></div>
+        ${l.status === "pending" ? '<div class="warn">Bu ilan incelemede ve henüz herkese açık değil.</div>' : ""}
+        ${l.status === "rejected" ? '<div class="warn">Bu ilan reddedildi' + (l.review_note ? ": " + esc(l.review_note) : "") + ".</div>" : ""}
+        <div class="desc">${esc(l.description)}</div>
+        <div class="by"><img class="avatar" alt="" src="${esc(l.profiles?.avatar_url || fallbackAvatar)}" referrerpolicy="no-referrer"><span>${esc(l.profiles?.display_name || "Oyuncu")}${roleBadge(l.profiles?.role)}</span></div>
+        ${canDel ? `<div class="row"><button class="btn danger" id="del">İlanı sil</button></div>` : ""}
+      </div>
+    </div></div>`;
+  const show = () => {
+    const m = media[cur];
+    $("#stage").innerHTML = m.t === "img" ? `<img alt="" src="${esc(m.u)}">` : `<video src="${esc(m.u)}" controls playsinline></video>`;
+    $("#strip").innerHTML = media.map((x, i) => `<button data-i="${i}" aria-current="${i === cur}" aria-label="Medya ${i + 1}">${x.t === "img" ? `<img alt="" src="${esc(x.u)}">` : `<video src="${esc(x.u)}#t=0.1" muted preload="metadata"></video>`}</button>`).join("");
+    $("#strip").querySelectorAll("button").forEach((b) => (b.onclick = () => { cur = +b.dataset.i; show(); }));
+  };
+  show();
+  $("#close").onclick = closeModal;
+  $("#bg").onclick = (e) => { if (e.target.id === "bg") closeModal(); };
+  document.onkeydown = (e) => { if (e.key === "Escape") closeModal(); };
+  if (canDel) $("#del").onclick = async () => {
+    const b = $("#del");
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Emin misin? Tekrar tıkla"; return; }
+    b.disabled = true; b.textContent = "Siliniyor…";
+    const folder = `${l.user_id}/${l.id}`;
+    const { data: files } = await sb.storage.from(BUCKET).list(folder);
+    if (files?.length) await sb.storage.from(BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
+    const { error } = await sb.from("listings").delete().eq("id", l.id);
+    if (error) { toast("Silinemedi: " + error.message); b.disabled = false; return; }
+    toast("İlan silindi"); closeModal(); render();
+  };
+}
+
+/* ---------- Görsel / video yardımcıları ---------- */
+async function compressImage(file, maxSide = 1600, quality = 0.85) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Görsel işlenemedi"))), "image/jpeg", quality));
+}
+function videoDuration(file) {
+  return new Promise((res, rej) => {
+    const v = document.createElement("video"); const u = URL.createObjectURL(file);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(u); res(v.duration); };
+    v.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Video okunamadı")); };
+    v.src = u;
+  });
+}
+
+/* ---------- İlan ver ---------- */
+function viewNew() {
+  if (!user) return gate("İlan vermek için Google hesabınla giriş yapmalısın.");
+  if (profile?.is_banned) { app.innerHTML = `<div class="gate"><h1>Hesabın kısıtlandı</h1><p class="lead">Bu hesapla ilan veremezsin. Bir hata olduğunu düşünüyorsan yönetimle iletişime geç.</p></div>`; return; }
+  const st = { photos: [], video: null, size: 10 };
+  app.innerHTML = `
+    <h1>İlan ver</h1>
+    <p class="lead">Başlık, açıklama ve en az ${MIN_PHOTOS} fotoğraf zorunlu. İstersen ${MAX_VIDEO_SEC} saniyeyi geçmeyen tek bir video ekleyebilirsin.</p>
+    <form class="form" id="f" novalidate>
+      <div class="field"><label for="t">Başlık <small id="tc">0/80</small></label><input type="text" id="t" maxlength="80" placeholder="Örn. Drift ayarlı BMW M4 paketi"></div>
+      <div class="field"><label for="d">Açıklama <small id="dc">0/2000</small></label><textarea id="d" maxlength="2000" placeholder="İlanın ne içerdiğini, nasıl kurulduğunu ve varsa notlarını yaz."></textarea></div>
+      <div class="field">
+        <div class="lb"><span>Dosya boyutu</span><span class="sizeout" id="so">10 MB</span></div>
+        <input type="range" id="sz" min="1" max="${LIMIT_MB}" step="1" value="10" aria-label="Dosya boyutu (MB)">
+        <small class="hint">En fazla ${LIMIT_MB} MB seçebilirsin.</small>
+      </div>
+      <div class="field">
+        <div class="lb"><span>Fotoğraflar</span><small id="pc">0 / ${MIN_PHOTOS} (en az)</small></div>
+        <div class="drop">
+          <input type="file" id="pf" accept="image/*" multiple>
+          <div class="thumbs" id="pt"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="lb"><span>Video <small>(isteğe bağlı, tek video, en çok ${MAX_VIDEO_SEC} sn)</small></span></div>
+        <div class="drop">
+          <input type="file" id="vf" accept="video/*">
+          <div class="thumbs" id="vt"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="lb"><span>Toplam yükleme</span><small id="tl">0 / ${LIMIT_MB} MB</small></div>
+        <div class="meter"><i id="tm"></i></div>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="row"><button class="btn primary" id="go" type="submit">İlanı yayınla</button><span class="hint" id="prog"></span></div>
+    </form>`;
+
+  const err = (m) => ($("#err").textContent = m || "");
+  const total = () => st.photos.reduce((a, p) => a + p.blob.size, 0) + (st.video?.size || 0);
+  function refresh() {
+    $("#tc").textContent = $("#t").value.length + "/80";
+    $("#dc").textContent = $("#d").value.length + "/2000";
+    $("#so").textContent = st.size + " MB";
+    $("#pc").textContent = `${st.photos.length} / ${MIN_PHOTOS} (en az), en çok ${MAX_PHOTOS}`;
+    $("#pt").innerHTML = st.photos.map((p, i) => `<div class="thumb"><img alt="" src="${p.url}"><button type="button" data-i="${i}" aria-label="Fotoğrafı kaldır">✕</button></div>`).join("");
+    $("#pt").querySelectorAll("button").forEach((b) => (b.onclick = () => { URL.revokeObjectURL(st.photos[+b.dataset.i].url); st.photos.splice(+b.dataset.i, 1); refresh(); }));
+    $("#vt").innerHTML = st.video ? `<div class="thumb"><video muted src="${st.video.url}#t=0.1"></video><button type="button" id="vx" aria-label="Videoyu kaldır">✕</button></div>` : "";
+    if (st.video) $("#vx").onclick = () => { URL.revokeObjectURL(st.video.url); st.video = null; $("#vf").value = ""; refresh(); };
+    const t = total(), pct = Math.min(100, (t / (LIMIT_MB * 1048576)) * 100);
+    $("#tl").textContent = `${mb(t)} / ${LIMIT_MB} MB`;
+    $("#tm").style.width = pct + "%";
+    $("#tm").classList.toggle("over", t > LIMIT_MB * 1048576);
+  }
+  $("#t").oninput = refresh; $("#d").oninput = refresh;
+  $("#sz").oninput = (e) => { st.size = +e.target.value; refresh(); };
+
+  $("#pf").onchange = async (e) => {
+    err("");
+    const files = [...e.target.files]; e.target.value = "";
+    for (const f of files) {
+      if (st.photos.length >= MAX_PHOTOS) { err(`En fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsin.`); break; }
+      if (!f.type.startsWith("image/")) { err("Yalnızca görsel dosyaları ekleyebilirsin."); continue; }
+      try { const blob = await compressImage(f); st.photos.push({ blob, url: URL.createObjectURL(blob) }); }
+      catch { err("Bir fotoğraf işlenemedi: " + f.name); }
+    }
+    refresh();
+  };
+  $("#vf").onchange = async (e) => {
+    err("");
+    const f = e.target.files[0]; if (!f) return;
+    if (!f.type.startsWith("video/")) { err("Lütfen bir video dosyası seç."); e.target.value = ""; return; }
+    try {
+      const dur = await videoDuration(f);
+      if (dur > MAX_VIDEO_SEC + 0.05) { err(`Video ${MAX_VIDEO_SEC} saniyeden uzun (${dur.toFixed(1)} sn). Kısaltıp tekrar dene.`); e.target.value = ""; return; }
+    } catch { err("Video okunamadı, başka bir dosya dene."); e.target.value = ""; return; }
+    if (st.video) URL.revokeObjectURL(st.video.url);
+    st.video = Object.assign(f, { url: URL.createObjectURL(f) });
+    refresh();
+  };
+
+  $("#f").onsubmit = async (e) => {
+    e.preventDefault(); err("");
+    const title = $("#t").value.trim(), desc = $("#d").value.trim();
+    if (title.length < 3) return err("Başlık en az 3 karakter olmalı.");
+    if (desc.length < 10) return err("Açıklama en az 10 karakter olmalı.");
+    if (st.photos.length < MIN_PHOTOS) return err(`En az ${MIN_PHOTOS} fotoğraf eklemelisin (şu an ${st.photos.length}).`);
+    if (total() > LIMIT_MB * 1048576) return err(`Toplam yükleme ${LIMIT_MB} MB’ı aşıyor. Bazı dosyaları çıkar.`);
+    const go = $("#go"); go.disabled = true;
+    const id = crypto.randomUUID(), base = `${user.id}/${id}`;
+    const uploaded = [];
+    try {
+      const urls = [];
+      for (let i = 0; i < st.photos.length; i++) {
+        $("#prog").textContent = `Fotoğraf ${i + 1}/${st.photos.length} yükleniyor…`;
+        const path = `${base}/foto-${i + 1}.jpg`;
+        const { error } = await sb.storage.from(BUCKET).upload(path, st.photos[i].blob, { contentType: "image/jpeg" });
+        if (error) throw error; uploaded.push(path); urls.push(pub(path));
+      }
+      let videoUrl = null;
+      if (st.video) {
+        $("#prog").textContent = "Video yükleniyor…";
+        const ext = (st.video.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+        const path = `${base}/video.${ext}`;
+        const { error } = await sb.storage.from(BUCKET).upload(path, st.video, { contentType: st.video.type });
+        if (error) throw error; uploaded.push(path); videoUrl = pub(path);
+      }
+      $("#prog").textContent = "İlan kaydediliyor…";
+      const { data: row, error } = await sb.from("listings").insert({ id, user_id: user.id, title, description: desc, file_size_mb: st.size, photos: urls, video_url: videoUrl }).select("status").single();
+      if (error) throw error;
+      const held = row.status === "pending";
+      toast(held ? "CPM Bot ilanını incelemeye aldı. Onaylanınca yayınlanacak." : "İlan yayınlandı");
+      location.hash = held ? "#profil" : "#ilanlar";
+    } catch (ex) {
+      if (uploaded.length) await sb.storage.from(BUCKET).remove(uploaded);
+      err("İlan yayınlanamadı: " + (ex.message || ex)); go.disabled = false; $("#prog").textContent = "";
+    }
+  };
+  refresh();
+}
+
+/* ---------- Profil ---------- */
+async function viewProfile() {
+  if (!user) return gate("Profilini düzenlemek için Google hesabınla giriş yapmalısın.");
+  if (!profile) await loadProfile();
+  let newAvatar = null;
+  app.innerHTML = `
+    <h1>Profil</h1>
+    <p class="lead">Google’dan gelen adın ve fotoğrafın başlangıç değeridir. Burada istediğin gibi değiştirebilirsin.</p>
+    <form class="form" id="pf2" novalidate>
+      <div class="prof">
+        <img class="avatar" id="av" alt="Profil fotoğrafı" src="${esc(profile?.avatar_url || fallbackAvatar)}" referrerpolicy="no-referrer">
+        <div class="field"><label for="af">Profil fotoğrafı</label><input type="file" id="af" accept="image/*"></div>
+      </div>
+      <div class="field"><label for="dn">Görünen ad <small id="nc">0/40</small></label><input type="text" id="dn" maxlength="40" value="${esc(profile?.display_name || "")}"></div>
+      <div class="err" id="perr" role="alert"></div>
+      <div class="row"><button class="btn primary" id="ps" type="submit">Kaydet</button></div>
+    </form>
+    <h2 style="margin-top:36px">İlanlarım</h2>
+    <div id="mine" class="hint">Yükleniyor…</div>`;
+  const nc = () => ($("#nc").textContent = $("#dn").value.length + "/40");
+  nc(); $("#dn").oninput = nc;
+  $("#af").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f); const s = Math.min(bmp.width, bmp.height), c = document.createElement("canvas");
+      c.width = c.height = 400;
+      c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 400, 400);
+      newAvatar = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+      $("#av").src = URL.createObjectURL(newAvatar);
+    } catch { $("#perr").textContent = "Fotoğraf işlenemedi."; }
+  };
+  $("#pf2").onsubmit = async (e) => {
+    e.preventDefault(); $("#perr").textContent = "";
+    const name = $("#dn").value.trim();
+    if (name.length < 2) return ($("#perr").textContent = "Ad en az 2 karakter olmalı.");
+    const b = $("#ps"); b.disabled = true; b.textContent = "Kaydediliyor…";
+    try {
+      let avatar_url = profile?.avatar_url || null;
+      if (newAvatar) {
+        const path = `${user.id}/avatar-${Date.now()}.jpg`;
+        const { error } = await sb.storage.from(BUCKET).upload(path, newAvatar, { contentType: "image/jpeg" });
+        if (error) throw error; avatar_url = pub(path);
+      }
+      const { data, error } = await sb.from("profiles").upsert({ id: user.id, display_name: name, avatar_url }).select().single();
+      if (error) throw error;
+      profile = data; newAvatar = null; renderAuth(); toast("Profil kaydedildi");
+    } catch (ex) { $("#perr").textContent = "Kaydedilemedi: " + (ex.message || ex); }
+    b.disabled = false; b.textContent = "Kaydet";
+  };
+  const { data } = await sb.from("listings").select("*, profiles(display_name, avatar_url, role)").eq("user_id", user.id).order("created_at", { ascending: false });
+  const box = $("#mine");
+  if (!data?.length) { box.className = "empty"; box.innerHTML = `<b>İlanın yok</b>İlan ver sekmesinden ilk ilanını yayınla.`; return; }
+  box.className = "grid";
+  const stLabel = { pending: "İncelemede", rejected: "Reddedildi" };
+  box.innerHTML = data.map((l, i) => `<button class="card" data-i="${i}"><div class="ph"><img loading="lazy" alt="" src="${esc(l.photos[0])}"><span class="tag">${Number(l.file_size_mb).toFixed(1)} MB</span>${l.status !== "approved" ? `<span class="st ${l.status}">${stLabel[l.status]}</span>` : ""}</div><div class="tx"><h3>${esc(l.title)}</h3><p>${esc(l.description)}</p>${l.status !== "approved" && l.review_note ? `<p class="botnote">${l.reviewed_by ? "" : '<span class="role bot" style="margin:0">CPM Bot</span> '}${esc(l.review_note)}</p>` : ""}</div></button>`).join("");
+  box.querySelectorAll(".card").forEach((c) => (c.onclick = () => openDetail(data[+c.dataset.i])));
+}
+
+/* ---------- Yönetim (moderatör + admin) ---------- */
+async function removeListing(l) {
+  const folder = `${l.user_id}/${l.id}`;
+  const { data: files } = await sb.storage.from(BUCKET).list(folder);
+  if (files?.length) await sb.storage.from(BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
+  return (await sb.from("listings").delete().eq("id", l.id)).error;
+}
+
+async function viewAdmin() {
+  if (!user) return gate("Yönetim paneli için giriş yapmalısın.");
+  if (!isStaff()) { app.innerHTML = `<div class="gate"><h1>Yetkin yok</h1><p class="lead">Bu sayfa yalnızca moderatör ve adminler içindir.</p></div>`; return; }
+  const tabs = [["bekleyen", "Bekleyen ilanlar"], ["tum", "Tüm ilanlar"]];
+  if (isAdmin()) tabs.push(["kullanici", "Kullanıcılar"], ["kelime", "Yasaklı kelimeler"]);
+  let tab = "bekleyen";
+  app.innerHTML = `<h1>Yönetim ${roleBadge(profile.role)}</h1>
+    <p class="lead"><span class="role bot" style="margin:0">CPM Bot</span> her yeni ilanı otomatik tarar. Bağlantı, yasaklı kelime, tekrarlayan karakter ya da kısa sürede çok fazla ilan görürse ilanı bekletir. Bekleyenleri buradan onaylar veya reddedersin.</p>
+    <div class="tabs" id="tabs"></div><div id="pane"></div>`;
+  const draw = () => {
+    $("#tabs").innerHTML = tabs.map(([k, n]) => `<button class="btn" data-k="${k}" aria-pressed="${k === tab}">${n}</button>`).join("");
+    $("#tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { tab = b.dataset.k; draw(); }));
+    const pane = $("#pane");
+    if (tab === "bekleyen") adminListings(pane, true);
+    else if (tab === "tum") adminListings(pane, false);
+    else if (tab === "kullanici") adminUsers(pane);
+    else adminWords(pane);
+  };
+  draw();
+}
+
+async function adminListings(pane, onlyPending) {
+  pane.innerHTML = '<div class="hint">Yükleniyor…</div>';
+  let q = sb.from("listings").select("*, profiles(display_name, avatar_url, role)").order("created_at", { ascending: false }).limit(100);
+  if (onlyPending) q = q.eq("status", "pending");
+  const { data, error } = await q;
+  if (error) { pane.innerHTML = `<div class="warn">${esc(error.message)}<br>admin.sql dosyasını çalıştırdığından emin ol.</div>`; return; }
+  if (!data.length) {
+    pane.innerHTML = `<div class="empty"><b>${onlyPending ? "Bekleyen ilan yok" : "İlan yok"}</b>${onlyPending ? "CPM Bot şüpheli bir ilan yakalarsa burada görünür." : ""}</div>`;
+    return;
+  }
+  const stLabel = { approved: "Yayında", pending: "İncelemede", rejected: "Reddedildi" };
+  pane.innerHTML = data.map((l, i) => `
+    <div class="qrow" data-i="${i}">
+      <img alt="" src="${esc(l.photos[0])}">
+      <div style="min-width:0;display:grid;gap:8px">
+        <div><strong>${esc(l.title)}</strong> <span class="chip">${stLabel[l.status]}</span></div>
+        <div class="by"><span>${esc(l.profiles?.display_name || "Oyuncu")}${roleBadge(l.profiles?.role)} · ${fmtDate(l.created_at)}</span></div>
+        ${l.review_note ? `<div class="botnote">${l.reviewed_by ? "" : '<span class="role bot" style="margin:0">CPM Bot</span> '}${esc(l.review_note)}</div>` : ""}
+        <div class="acts">
+          <button class="btn" data-a="open">Aç</button>
+          ${l.status !== "approved" ? '<button class="btn primary" data-a="ok">Onayla</button>' : ""}
+          ${l.status !== "rejected" ? '<input type="text" data-a="why" maxlength="120" placeholder="Red nedeni" style="width:170px"><button class="btn" data-a="no">Reddet</button>' : ""}
+          <button class="btn danger" data-a="del">Sil</button>
+        </div>
+      </div>
+    </div>`).join("");
+  const done = (error, msg) => { if (error) toast("Olmadı: " + error.message); else { toast(msg); adminListings(pane, onlyPending); } };
+  pane.querySelectorAll(".qrow").forEach((row) => {
+    const l = data[+row.dataset.i];
+    const on = (a, fn) => { const b = row.querySelector(`button[data-a="${a}"]`); if (b) b.onclick = fn; };
+    on("open", () => openDetail(l));
+    on("ok", async () => done((await sb.from("listings").update({ status: "approved", review_note: "Moderatör onayladı", reviewed_by: user.id }).eq("id", l.id)).error, "İlan onaylandı"));
+    on("no", async () => {
+      const why = row.querySelector('input[data-a="why"]').value.trim() || "Kurallara uymuyor";
+      done((await sb.from("listings").update({ status: "rejected", review_note: why, reviewed_by: user.id }).eq("id", l.id)).error, "İlan reddedildi");
+    });
+    on("del", async function () {
+      const b = row.querySelector('button[data-a="del"]');
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Emin misin?"; return; }
+      b.disabled = true; done(await removeListing(l), "İlan silindi");
+    });
+  });
+}
+
+async function adminUsers(pane) {
+  pane.innerHTML = '<div class="hint">Yükleniyor…</div>';
+  const { data, error } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200);
+  if (error) { pane.innerHTML = `<div class="warn">${esc(error.message)}</div>`; return; }
+  pane.innerHTML = data.map((p, i) => {
+    const me = p.id === user.id;
+    const sel = (v) => (p.role === v ? "selected" : "");
+    return `<div class="urow">
+      <div class="nm"><img class="avatar" alt="" src="${esc(p.avatar_url || fallbackAvatar)}" referrerpolicy="no-referrer"><span>${esc(p.display_name)}${roleBadge(p.role)}${p.is_banned ? ' <span class="chip">Yasaklı</span>' : ""}</span></div>
+      <select data-r="${i}" aria-label="Rol" ${me ? "disabled" : ""}><option value="user" ${sel("user")}>Kullanıcı</option><option value="moderator" ${sel("moderator")}>Moderatör</option><option value="admin" ${sel("admin")}>Admin</option></select>
+      <button class="btn ${p.is_banned ? "" : "danger"}" data-b="${i}" ${me ? "disabled" : ""}>${p.is_banned ? "Yasağı kaldır" : "Yasakla"}</button>
+    </div>`;
+  }).join("");
+  pane.querySelectorAll("select[data-r]").forEach((s) => (s.onchange = async () => {
+    const p = data[+s.dataset.r];
+    const { error } = await sb.from("profiles").update({ role: s.value }).eq("id", p.id);
+    toast(error ? "Olmadı: " + error.message : "Rol güncellendi"); adminUsers(pane);
+  }));
+  pane.querySelectorAll("button[data-b]").forEach((b) => (b.onclick = async () => {
+    const p = data[+b.dataset.b];
+    const { error } = await sb.from("profiles").update({ is_banned: !p.is_banned }).eq("id", p.id);
+    toast(error ? "Olmadı: " + error.message : p.is_banned ? "Yasak kaldırıldı" : "Kullanıcı yasaklandı"); adminUsers(pane);
+  }));
+}
+
+async function adminWords(pane) {
+  const { data, error } = await sb.from("banned_words").select("word").order("word");
+  if (error) { pane.innerHTML = `<div class="warn">${esc(error.message)}</div>`; return; }
+  pane.innerHTML = `
+    <form class="row" id="wf"><input type="text" id="nw" maxlength="40" placeholder="Yasaklanacak kelime" style="max-width:280px" aria-label="Yasaklanacak kelime"><button class="btn primary" type="submit">Ekle</button></form>
+    <p class="hint">Bu kelimelerden birini içeren ilanları CPM Bot incelemeye alır.</p>
+    <div class="row" style="margin-top:12px">${data.map((w) => `<span class="chip">${esc(w.word)} <button class="btn" style="padding:0 8px" data-w="${esc(w.word)}" aria-label="Kaldır">✕</button></span>`).join("") || '<span class="hint">Liste boş.</span>'}</div>`;
+  $("#wf").onsubmit = async (e) => {
+    e.preventDefault();
+    const word = $("#nw").value.trim().toLowerCase();
+    if (word.length < 2) return toast("Kelime en az 2 harf olmalı");
+    const { error } = await sb.from("banned_words").insert({ word });
+    toast(error ? "Olmadı: " + error.message : "Kelime eklendi"); adminWords(pane);
+  };
+  pane.querySelectorAll("button[data-w]").forEach((b) => (b.onclick = async () => {
+    const { error } = await sb.from("banned_words").delete().eq("word", b.dataset.w);
+    toast(error ? "Olmadı: " + error.message : "Kelime kaldırıldı"); adminWords(pane);
+  }));
+}
+
+/* ---------- Başlat ---------- */
+(async function init() {
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user || null;
+  await loadProfile();
+  sb.auth.onAuthStateChange((_ev, session) => {
+    setTimeout(async () => { user = session?.user || null; await loadProfile(); render(); }, 0);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
